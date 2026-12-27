@@ -6,14 +6,20 @@ test_duplicate_payment_and_decline (test_railwire.BookingTests.test_duplicate_pa
 test_expiry_and_reallocation (test_railwire.BookingTests.test_expiry_and_reallocation) ... ok
 test_expiry_promotes_waiter_without_search (test_railwire.BookingTests.test_expiry_promotes_waiter_without_search) ... ok
 test_fifo_queue_and_no_barging (test_railwire.BookingTests.test_fifo_queue_and_no_barging) ... ok
+test_full_coach_and_recovery (test_railwire.BookingTests.test_full_coach_and_recovery) ... ok
 test_interrupted_response_restart_and_retry (test_railwire.BookingTests.test_interrupted_response_restart_and_retry) ... ok
 test_invalid_seat_date_and_fare_tampering (test_railwire.BookingTests.test_invalid_seat_date_and_fare_tampering) ... ok
+test_lost_payment_response (test_railwire.BookingTests.test_lost_payment_response) ... ok
 test_parallel_account_limit (test_railwire.BookingTests.test_parallel_account_limit) ... ok
+test_registration_rolls_back_if_session_fails (test_railwire.BookingTests.test_registration_rolls_back_if_session_fails) ... ok
 test_same_seat_twenty_passengers (test_railwire.BookingTests.test_same_seat_twenty_passengers) ... ok
+test_search_across_cabins_and_date_bounds (test_railwire.BookingTests.test_search_across_cabins_and_date_bounds) ... ok
+test_session_expiry_and_origin (test_railwire.BookingTests.test_session_expiry_and_origin) ... ok
+test_throttle_and_recovery (test_railwire.BookingTests.test_throttle_and_recovery) ... ok
 test_waiter_withdrawal (test_railwire.BookingTests.test_waiter_withdrawal) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 3.473s
+Ran 19 tests in 4.151s
 
 OK
 16 concurrent retries → 1 reference and 1 payment timestamp

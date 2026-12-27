@@ -2,5 +2,5 @@ Python 3.12.16 / SQLite 3.55.0 / Linux loopback
 25 rounds x 20 concurrent users = 500 hold requests
 25 winners, 475 conflicts, 25 confirmations and 25 refunds
 Zero double allocations. All 16 seats free after every round. SQLite integrity check OK.
-Hold latency p50 49.3 ms | p95 101.5 ms
-Total elapsed including confirmations, cancellations and inventory checks: 3.17 s
+Hold latency p50 37.0 ms | p95 108.8 ms
+Total elapsed including confirmations, cancellations and inventory checks: 3.05 s

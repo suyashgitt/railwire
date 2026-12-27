@@ -274,3 +274,118 @@ class BookingTests(unittest.TestCase):
         self.assertNotIn(15, self.free())
         self.call("cancel", self.users[0], ref=owner["ref"])
         self.assertIn(15, self.free())
+
+    def test_lost_payment_response(self):
+        from http.client import RemoteDisconnected
+
+        ref = self.hold(14)[1]["ref"]
+
+        def drop(handler, *args):
+            # Handler.reply runs only after the transaction leaves its context.
+            handler.close_connection = True
+
+        with patch.object(Handler, "reply", drop):
+            with self.assertRaises(RemoteDisconnected):
+                self.call("confirm", self.users[0], ref=ref, payment="success")
+        history = self.call("history", self.users[0])[1]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["status"], "confirmed")
+        retry = self.call("confirm", self.users[0], ref=ref, payment="success")
+        self.assertEqual(retry[1], history[0])
+        self.assertNotIn(14, self.free())
+
+    def test_full_coach_and_recovery(self):
+        holds = self.race(16, lambda i: self.hold(i + 1, i))
+        self.assertEqual([r[0] for r in holds], [200] * 16)
+        self.assertEqual(self.free(), [])
+        self.assertEqual(self.hold(16, 19)[0], 409)
+
+        def act(i, action):
+            return self.call(
+                action, self.users[i], ref=holds[i][1]["ref"], payment="success"
+            )
+
+        paid = self.race(16, lambda i: act(i, "confirm"))
+        self.assertEqual([r[1]["status"] for r in paid], ["confirmed"] * 16)
+        self.assertEqual(len({r[1]["ref"] for r in paid}), 16)
+        self.assertEqual(self.free(), [])
+        cancelled = self.race(16, lambda i: act(i, "cancel"))
+        self.assertTrue(all(r[1]["refunded"] for r in cancelled))
+        self.assertEqual(self.free(), list(range(1, 17)))
+
+    def test_session_expiry_and_origin(self):
+        session = self.call("login", username="user18", password="test-password")[2]
+        import hashlib
+
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                "UPDATE sessions SET expires=0 WHERE digest=?",
+                (hashlib.sha256(session.split("=")[1].encode()).hexdigest(),),
+            )
+        self.assertEqual(self.call("history", session)[0], 401)
+        client = HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        client.request(
+            "POST",
+            "/api/logout",
+            "{}",
+            {
+                "Content-Type": "application/json",
+                "Origin": "https://example.invalid",
+                "Cookie": self.users[18],
+            },
+        )
+        result = client.getresponse()
+        self.assertEqual(result.status, 403)
+        result.read()
+        client.close()
+        self.assertEqual(self.call("history", self.users[18])[0], 200)
+
+    def test_throttle_and_recovery(self):
+        from server import RequestLimits
+
+        limits = RequestLimits()
+        with patch.object(self.server, "limits", limits):
+            for _ in range(120):
+                limits.check(("booking", "user19"), 120)
+            self.assertEqual(self.hold(3, 19)[0], 429)
+            self.assertIn(3, self.free())
+            self.assertEqual(self.hold(4, 18)[0], 200)
+            with limits.lock:
+                events = limits.windows[("booking", "user19")]
+                for i in range(len(events)):
+                    events[i] -= 61
+            self.assertEqual(self.hold(3, 19)[0], 200)
+
+    def test_registration_rolls_back_if_session_fails(self):
+        with sqlite3.connect(self.path) as db:
+            db.execute("""CREATE TRIGGER session_fault BEFORE INSERT ON sessions
+                          BEGIN SELECT RAISE(ABORT,'session unavailable'); END""")
+            try:
+                self.assertEqual(
+                    self.call(
+                        "register", username="new_test", password="sample-test-password"
+                    )[0],
+                    503,
+                )
+                self.assertIsNone(
+                    db.execute(
+                        "SELECT username FROM users WHERE username='new_test'"
+                    ).fetchone()
+                )
+            finally:
+                db.execute("DROP TRIGGER session_fault")
+
+    def test_search_across_cabins_and_date_bounds(self):
+        base = "search?origin=Ahmedabad&destination=Mumbai&day="
+        self.hold(11)
+        services = self.call(base + self.day)[1]
+        self.assertEqual(len(services), 3)
+        self.assertEqual(
+            [len(c["free"]) for c in services[0]["cabins"].values()], [15, 12, 8]
+        )
+        self.assertEqual(len(services[1]["cabins"]["Sleeper"]["free"]), 16)
+        self.assertTrue(services[2]["overnight"])
+        self.assertEqual(self.call(base + "2027-02-30")[0], 400)
+        self.assertEqual(
+            self.call(base + str(datetime.now(IST).date() + timedelta(days=92)))[0], 400
+        )

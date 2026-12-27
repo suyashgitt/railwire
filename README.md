@@ -2,6 +2,8 @@
 
 A local railway reservation app for the METIS IIT Gandhinagar winter project. Select a dated service, hold a numbered seat, simulate payment and manage the trip by reference. All 36 daily services, fares and payments are fictional.
 
+[Evaluation guide](VERIFICATION.md) · [API](API.md) · [19 integration tests](evidence.txt) · [500-request stress run](stress-results.txt)
+
 ## Run locally
 
 Use Python 3.11 or 3.12 with SQLite and OpenSSL scrypt support. No package installation, network services or API keys are required. From the source directory run
@@ -36,7 +38,7 @@ Tests create a temporary database and an HTTP server on a free loopback port. Th
 | Inventory release | cancel_and_refund_once | The seat becomes available. Repeating cancellation preserves the refund and the new owner's hold. |
 | Authorization | authorization | Anonymous history returns 401, passenger administration returns 403 and cross-account cancellation returns 404. Admin access ends at logout. |
 
-Four additional cases exercise a confirmation racing cancellation, a SQLite trigger aborting payment mid-write, replay after a server restart, and invalid inputs including client fare tampering. The restart test retains the database and discards the original result for retry purposes. It does not simulate a physical network outage.
+Additional cases exercise a confirmation racing cancellation, a SQLite trigger aborting payment mid-write, replay after a server restart, and invalid inputs including client fare tampering. The restart test retains the database and discards the original result for retry purposes. A separate test closes the HTTP connection after a payment commits and verifies that a retry returns the original payment.
 
 ## Architecture and database
 

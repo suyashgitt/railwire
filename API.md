@@ -45,3 +45,9 @@ Errors return an object such as `{"error":"Booking not found"}`. Codes include 4
 Send the same hold fields with an additional boolean `waitlist` set to true and a new request_id. The seat must be occupied by someone else. A successful request returns status `waiting` with queued equal to 1. This flag persists after promotion. The same user cannot queue twice for the same seat. A replay must preserve the original waitlist flag and seat details.
 
 Poll GET /history to see promotion to held. While waiting, expires is the scheduled departure. After promotion, expires becomes the payment deadline. POST /cancel withdraws a waiting request. POST /confirm requires an allocated hold or an already confirmed reference. Each passenger may have six waiting, held or confirmed requests combined per train and day. The seventh receives 409.
+
+## Request limits and local browser access
+
+Use the loopback URL in the setup guide. The server accepts Host values for 127.0.0.1 and localhost on its listening port and rejects foreign browser origins on POST. Command-line clients may omit Origin. A rejected Host or Origin returns 403.
+
+Each sliding 60-second window allows 60 validly formatted sign-in and registration attempts per client IP, with a further limit of ten per normalized username. Authenticated hold, confirm and cancel calls share a budget of 120 per account. Retries count. A throttled request receives 429 with a Retry-After header of 60 seconds. Check history, then reuse the original request ID or reference. Budgets live in memory and reset on server restart.

@@ -1,6 +1,8 @@
 """Railwire local reservation service. All money and schedules are simulated."""
 
 import hashlib
+import threading
+from collections import deque
 import hmac
 import json
 import os
@@ -260,6 +262,29 @@ def change(db, user, action, data, now, ttl):
     return ticket(db.execute("SELECT * FROM bookings WHERE ref=?", (ref,)).fetchone())
 
 
+class RequestLimits:
+    """Sliding windows for one local server process. Expire idle keys on use."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.windows = {}
+        self.next_cleanup = 0
+
+    def check(self, key, limit):
+        with self.lock:
+            now = time.monotonic()
+            if now >= self.next_cleanup:
+                self.windows = {
+                    k: q for k, q in self.windows.items() if q and q[-1] > now - 60
+                }
+                self.next_cleanup = now + 60
+            times = self.windows.setdefault(key, deque())
+            while times and times[0] <= now - 60:
+                times.popleft()
+            require(len(times) < limit, "Too many requests. Retry in one minute.", 429)
+            times.append(now)
+
+
 class Handler(BaseHTTPRequestHandler):
     def account(self, db, action, data):
         username, password = data.get("username"), data.get("password")
@@ -272,9 +297,13 @@ class Handler(BaseHTTPRequestHandler):
             isinstance(password, str) and 10 <= len(password) <= 128,
             "Use 10–128 password characters",
         )
+        self.server.limits.check(("auth", self.client_address[0]), 60)
+        self.server.limits.check(("account", username), 10)
         row = db.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
         salt = row["salt"] if row else secrets.token_bytes(16)
         digest = password_hash(password, salt)
+        # Session creation and registration must succeed or fail together.
+        db.execute("BEGIN IMMEDIATE")
         if action == "register":
             require(username != "admin", "Reserved username", 409)
             try:
@@ -364,12 +393,31 @@ class Handler(BaseHTTPRequestHandler):
                     item["status"] = "expired"
                 results.append(item)
             return results
+        if action in ("hold", "confirm", "cancel"):
+            self.server.limits.check(("booking", name), 120)
         if action == "hold":
             return reserve(db, name, data, now, self.server.ttl)
         return change(db, name, action, data, now, self.server.ttl)
 
     def handle_request(self):
         self.cookie = None
+        host = self.headers.get("Host", "").lower()
+        require(
+            host
+            in {
+                f"127.0.0.1:{self.server.server_port}",
+                f"localhost:{self.server.server_port}",
+            }
+            or (self.server.server_port == 80 and host in {"localhost", "127.0.0.1"}),
+            "Unexpected host",
+            403,
+        )
+        if self.command == "POST":
+            require(
+                self.headers.get("Origin", "http://" + host) == "http://" + host,
+                "Unexpected origin",
+                403,
+            )
         url = urlsplit(self.path)
         action = url.path.removeprefix("/api/")
         if self.command == "GET":
@@ -410,6 +458,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        if status == 429:
+            self.send_header("Retry-After", "60")
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
@@ -423,6 +473,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             return self.handle_request()
+        except (BrokenPipeError, ConnectionResetError):
+            return
         except Error as exc:
             status, msg = exc.status, str(exc)
         except (ValueError, RecursionError):
@@ -468,6 +520,7 @@ class Server(ThreadingHTTPServer):
 
     def __init__(self, path, port=8000, ttl=180):
         initialize(path)
+        self.limits = RequestLimits()
         self.path, self.ttl = path, ttl
         super().__init__(("127.0.0.1", port), Handler)
 
