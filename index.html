@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Railwire • Train reservations</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong><i>»</i> Railwire</strong><button id="home">Find trains</button
+        ><button id="trips">My trips</button
+        ><button id="admin" hidden>All bookings</button
+        ><button id="account">Sign in</button>
+      </nav>
+    </header>
+    <main>
+      <section id="planner">
+        <div class="hero">
+          <small>INDIA &nbsp; / &nbsp; RAIL RESERVATIONS</small>
+          <h1>Where to next?</h1>
+          <svg viewBox="0 0 450 155" aria-hidden="true">
+            <circle cx="310" cy="74" r="57" fill="#ffd47d" />
+            <path d="M0 145L144 44L215 94L293 58L450 142" fill="#427b82" />
+            <path
+              d="M0 145L215 87L275 116L407 48L450 75V155H0"
+              fill="#285967"
+            />
+            <path
+              d="M450 83H171Q135 83 99 121Q87 134 110 136H450"
+              fill="#f2f1de"
+            />
+            <path
+              d="M450 95H169L139 114H450M154 94H139L111 114H126"
+              fill="#12364b"
+            />
+            <path d="M450 123H103" stroke="#f27548" stroke-width="6" />
+            <path
+              d="M215 84V136M338 84V136"
+              stroke="#f2f1de"
+              stroke-width="8"
+            />
+            <path
+              d="M66 138H450M120 146H450"
+              stroke="#112e40"
+              stroke-width="5"
+            />
+          </svg>
+        </div>
+        <form id="search">
+          <label>From<select id="origin" name="origin"></select></label>
+          <button type="button" id="swap" title="Reverse route">⇄</button>
+          <label>To<select id="destination" name="destination"></select></label>
+          <label
+            >Journey date<input type="date" name="day" id="day" required
+          /></label>
+          <button class="primary">Search trains</button>
+        </form>
+      </section>
+      <div id="message" role="status"></div>
+      <div id="results"></div>
+      <footer>
+        Railwire &nbsp; • &nbsp; Demo schedules in IST &nbsp; • &nbsp; Simulated
+        payments only
+      </footer>
+    </main>
+    <dialog id="modal">
+      <button id="close" aria-label="Close">×</button>
+      <div id="content"></div>
+      <p id="error" role="alert"></p>
+    </dialog>
+  </body>
+</html>

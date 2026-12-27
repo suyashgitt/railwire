@@ -1,0 +1,329 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f6f6;
+  color: #15334a;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+header,
+article,
+form#search,
+dialog {
+  background: white;
+  border: 1px solid #dce4e7;
+}
+nav,
+main {
+  width: min(1050px, 94%);
+  margin: auto;
+}
+nav,
+.row,
+#search,
+.classes,
+.route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+nav {
+  padding: 15px 0;
+}
+strong {
+  font-size: 24px;
+  margin-right: auto;
+  letter-spacing: -1px;
+}
+i {
+  display: inline-block;
+  background: #ff794c;
+  color: #143547;
+  line-height: 32px;
+  width: 34px;
+  text-align: center;
+  border-radius: 10px;
+  font-style: normal;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  padding: 11px 15px;
+  border: 1px solid #cdd9de;
+  border-radius: 9px;
+  background: white;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+button:hover {
+  background: #e4f6f2;
+  border-color: #137667;
+}
+button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+nav button,
+#swap,
+#close {
+  border: 0;
+}
+#account,
+.primary {
+  background: #12374a;
+  color: white;
+}
+.primary {
+  background: #086d62;
+  padding: 14px 20px;
+}
+.primary:hover,
+#account:hover {
+  background: #11544e;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: #143d50;
+  color: white;
+  border-radius: 22px;
+  padding: 36px 4% 66px;
+  margin-top: 28px;
+}
+svg {
+  position: absolute;
+  width: 47%;
+  right: 0;
+  bottom: 40px;
+}
+small,
+label,
+footer,
+.route span {
+  color: #536976;
+  font-size: 13px;
+  font-weight: 550;
+}
+.hero small {
+  color: #9ce3d7;
+  letter-spacing: 2px;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  letter-spacing: -2px;
+  margin: 6px 0;
+}
+#search {
+  position: relative;
+  margin: -48px 2.4% 28px;
+  align-items: end;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 7px 20px #142c4210;
+}
+label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 16px;
+}
+article,
+dialog {
+  padding: 22px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  color: inherit;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.route {
+  flex: 1;
+  justify-content: space-between;
+  text-align: center;
+  min-width: 38%;
+}
+.route span {
+  flex: 1;
+  border-bottom: 1px dashed #8daeb5;
+}
+h2,
+h3,
+p {
+  margin: 6px 0 12px;
+}
+h3 {
+  font-size: 20px;
+}
+.classes {
+  margin-top: 16px;
+}
+.classes button {
+  flex: 1;
+  text-align: left;
+  padding: 12px 16px;
+}
+.classes b {
+  float: right;
+}
+em {
+  color: #08755e;
+  font-style: normal;
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+dialog {
+  width: min(435px, 94%);
+  margin: auto;
+}
+dialog::backdrop {
+  background: #0b263c99;
+}
+dialog label,
+dialog .row {
+  margin: 16px 0;
+}
+#close {
+  float: right;
+  font-size: 21px;
+  padding: 2px 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.grid button:nth-child(4n + 2) {
+  margin-right: 8px;
+}
+#error,
+#message {
+  color: #a23820;
+}
+#message:not(:empty) {
+  padding: 12px;
+}
+footer {
+  text-align: center;
+  padding: 26px 0;
+}
+@media (max-width: 760px) {
+  nav,
+  .classes,
+  #search {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  nav button,
+  .classes button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  strong {
+    font-size: 19px;
+  }
+  .hero {
+    padding: 24px 16px 54px;
+  }
+  svg {
+    width: 36%;
+  }
+  #search {
+    padding: 12px;
+    margin-inline: 1%;
+  }
+  #search label {
+    flex: 1 1 36%;
+  }
+  #search label:last-of-type {
+    flex-basis: 55%;
+  }
+  #search .primary {
+    flex: 1;
+    padding: 14px 6px;
+  }
+  select,
+  input {
+    font-size: 14px;
+    padding: 10px 4px;
+  }
+  article {
+    padding: 14px;
+  }
+  .classes b {
+    display: block;
+    float: none;
+  }
+  .route {
+    min-width: 100%;
+  }
+  #swap {
+    padding: 10px 4px;
+  }
+}
+@media (max-width: 520px) {
+  .hero {
+    padding-bottom: 92px;
+  }
+  svg {
+    bottom: 46px;
+    width: 46%;
+  }
+  #search .primary {
+    white-space: nowrap;
+  }
+  #search label:last-of-type {
+    flex-basis: 50%;
+  }
+  #account {
+    overflow-wrap: anywhere;
+  }
+}
+.grid button.taken {
+  background: #fff1d6;
+  border: 1px dashed #c58328;
+  color: #85510c;
+}
+.grid button:not(.taken) {
+  background: #e5f6ee;
+  color: #075445;
+}
+.grid button:hover {
+  outline: 2px solid #147b70;
+}
+@media print {
+  header,
+  main,
+  dialog button,
+  dialog::backdrop {
+    display: none !important;
+  }
+  dialog[open] {
+    position: static;
+    width: 100%;
+    max-height: none;
+    padding: 2cm;
+    border: 2px dashed #333;
+  }
+  dialog[open]::before {
+    content: "Railwire  /  DEMO TICKET  •  Not valid for travel";
+    font-weight: bold;
+  }
+}

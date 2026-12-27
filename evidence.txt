@@ -1,0 +1,20 @@
+test_authorization (test_railwire.BookingTests.test_authorization) ... ok
+test_cancel_and_refund_once (test_railwire.BookingTests.test_cancel_and_refund_once) ... ok
+test_confirm_cancel_race (test_railwire.BookingTests.test_confirm_cancel_race) ... ok
+test_database_failure_rolls_back (test_railwire.BookingTests.test_database_failure_rolls_back) ... ok
+test_duplicate_payment_and_decline (test_railwire.BookingTests.test_duplicate_payment_and_decline) ... ok
+test_expiry_and_reallocation (test_railwire.BookingTests.test_expiry_and_reallocation) ... ok
+test_expiry_promotes_waiter_without_search (test_railwire.BookingTests.test_expiry_promotes_waiter_without_search) ... ok
+test_fifo_queue_and_no_barging (test_railwire.BookingTests.test_fifo_queue_and_no_barging) ... ok
+test_interrupted_response_restart_and_retry (test_railwire.BookingTests.test_interrupted_response_restart_and_retry) ... ok
+test_invalid_seat_date_and_fare_tampering (test_railwire.BookingTests.test_invalid_seat_date_and_fare_tampering) ... ok
+test_parallel_account_limit (test_railwire.BookingTests.test_parallel_account_limit) ... ok
+test_same_seat_twenty_passengers (test_railwire.BookingTests.test_same_seat_twenty_passengers) ... ok
+test_waiter_withdrawal (test_railwire.BookingTests.test_waiter_withdrawal) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.473s
+
+OK
+16 concurrent retries → 1 reference and 1 payment timestamp
+20 accounts → 1 hold, 19 conflicts, 1 successful confirmation
